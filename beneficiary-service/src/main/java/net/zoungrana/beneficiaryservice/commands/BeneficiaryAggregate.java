@@ -54,9 +54,9 @@ public class BeneficiaryAggregate {
         if (command.getPersonType() == null) {
             throw new IllegalArgumentException("Le type de personne est obligatoire.");
         }
-        if (!simulateRibValidation(command.getRib())) {
-            throw new IllegalArgumentException("RIB invalide : le service de validation simulé l'a refusé.");
-        }
+//        if (!simulateRibValidation(command.getRib())) {
+//            throw new IllegalArgumentException("RIB invalide : le service de validation simulé l'a refusé.");
+//        }
     }
 
     /** POC: simule le service REST bancaire en vérifiant le format marocain à 24 chiffres. */
