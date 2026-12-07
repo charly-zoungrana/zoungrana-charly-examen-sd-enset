@@ -1,0 +1,62 @@
+services:
+  axonserver:
+    image: axoniq/axonserver:latest
+    container_name: beneficiary-axonserver
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "TRUE"
+    ports:
+      - "8024:8024"
+      - "8124:8124"
+    volumes:
+      - axonserver_data:/axonserver/data
+      - axonserver_events:/axonserver/events
+    networks:
+      - beneficiary-net
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: beneficiary-postgres
+    environment:
+      POSTGRES_DB: beneficiaries_db
+      POSTGRES_USER: beneficiary_user
+      POSTGRES_PASSWORD: beneficiary_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - beneficiary_postgres_data:/var/lib/postgresql/data
+    networks:
+      - beneficiary-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beneficiary_user -d beneficiaries_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: beneficiary-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@beneficiary.local
+      PGADMIN_DEFAULT_PASSWORD: admin_dev_password
+    ports:
+      - "8088:80"
+    volumes:
+      - beneficiary_pgadmin_data:/var/lib/pgadmin
+    networks:
+      - beneficiary-net
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  axonserver_data:
+  axonserver_events:
+  beneficiary_postgres_data:
+  beneficiary_pgadmin_data:
+
+networks:
+  beneficiary-net:
+    driver: bridge
