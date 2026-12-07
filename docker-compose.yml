@@ -1,62 +1,65 @@
 services:
   axonserver:
-    image: axoniq/axonserver:latest
+    image: 'axoniq/axonserver:latest'
     container_name: beneficiary-axonserver
+    hostname: axonserver
     environment:
-      AXONIQ_AXONSERVER_STANDALONE: "TRUE"
+      - 'AXONIQ_AXONSERVER_STANDALONE=TRUE'
+      - 'AXONIQ_AXONSERVER_NAME=beneficiary-axonserver'
+      - 'AXONIQ_AXONSERVER_HOSTNAME=localhost'
     ports:
-      - "8024:8024"
-      - "8124:8124"
+      - '8024:8024'
+      - '8124:8124'
     volumes:
-      - axonserver_data:/axonserver/data
-      - axonserver_events:/axonserver/events
+      - es-beneficiaries_axonserver_data:/axonserver/data
+      - es-beneficiaries_axonserver_events:/axonserver/events
     networks:
-      - beneficiary-net
-    restart: unless-stopped
+      - es-beneficiaries-net
+    restart: always
 
   postgres:
-    image: postgres:17-alpine
+    image: 'postgres:latest'
     container_name: beneficiary-postgres
     environment:
-      POSTGRES_DB: beneficiaries_db
-      POSTGRES_USER: beneficiary_user
-      POSTGRES_PASSWORD: beneficiary_dev_password
+      - 'POSTGRES_DB=beneficiaries_db'
+      - 'POSTGRES_PASSWORD=1234'
+      - 'POSTGRES_USER=admin'
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
-      - beneficiary_postgres_data:/var/lib/postgresql/data
+      - es-beneficiaries_data:/var/lib/postgresql
     networks:
-      - beneficiary-net
+      - es-beneficiaries-net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U beneficiary_user -d beneficiaries_db"]
+      test: ["CMD-SHELL", "pg_isready -U admin -d beneficiaries_db"]
       interval: 5s
       timeout: 5s
       retries: 12
-    restart: unless-stopped
+    restart: always
 
   pgadmin:
-    image: dpage/pgadmin4:latest
+    image: dpage/pgadmin4
     container_name: beneficiary-pgadmin
-    environment:
-      PGADMIN_DEFAULT_EMAIL: admin@beneficiary.local
-      PGADMIN_DEFAULT_PASSWORD: admin_dev_password
+    restart: always
     ports:
       - "8088:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: charly@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: Lyrach
     volumes:
-      - beneficiary_pgadmin_data:/var/lib/pgadmin
+      - es-beneficiaries_pgadmin_data:/var/lib/pgadmin
     networks:
-      - beneficiary-net
+      - es-beneficiaries-net
     depends_on:
       postgres:
         condition: service_healthy
-    restart: unless-stopped
 
 volumes:
-  axonserver_data:
-  axonserver_events:
-  beneficiary_postgres_data:
-  beneficiary_pgadmin_data:
+  es-beneficiaries_axonserver_data:
+  es-beneficiaries_axonserver_events:
+  es-beneficiaries_data:
+  es-beneficiaries_pgadmin_data:
 
 networks:
-  beneficiary-net:
+  es-beneficiaries-net:
     driver: bridge

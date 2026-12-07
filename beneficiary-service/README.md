@@ -12,7 +12,7 @@ docker compose ps
 mvn -pl beneficiary-service spring-boot:run
 ```
 
-Docker Compose démarre Axon Server, PostgreSQL et pgAdmin. L'application Spring Boot tourne sur la machine locale et utilise PostgreSQL et Axon Server via les ports publiés.
+Docker Compose démarre Axon Server, PostgreSQL et pgAdmin. Le nom du nœud Axon est fixé à `beneficiary-axonserver` et son adresse de connexion côté hôte est `localhost`. L'application Spring Boot tourne sur la machine locale et utilise PostgreSQL et Axon Server via les ports publiés.
 
 | Outil | Adresse |
 | --- | --- |
@@ -24,7 +24,7 @@ Docker Compose démarre Axon Server, PostgreSQL et pgAdmin. L'application Spring
 | pgAdmin | `http://localhost:8088` |
 | PostgreSQL | `localhost:5432`, base `beneficiaries_db` |
 
-Dans pgAdmin, ajouter un serveur avec le nom d'hôte `postgres`, le port `5432`, la base `beneficiaries_db`, l'utilisateur `beneficiary_user` et le mot de passe défini dans Compose.
+Connexion pgAdmin : `charly@gmail.com` / `Lyrach`. Ajouter un serveur avec le nom d'hôte `postgres`, le port `5432`, la base `beneficiaries_db`, l'utilisateur `admin` et le mot de passe `1234`.
 
 ## API
 

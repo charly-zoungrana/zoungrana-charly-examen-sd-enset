@@ -54,16 +54,10 @@ public class BeneficiaryAggregate {
         if (command.personType() == null) {
             throw new IllegalArgumentException("Le type de personne est obligatoire.");
         }
-        if (!simulateRibValidation(command.rib())) {
-            throw new IllegalArgumentException("RIB invalide : le service de validation simulé l'a refusé.");
-        }
+
     }
 
-    /** POC: simule le service REST bancaire en vérifiant le format marocain à 24 chiffres. */
-    private boolean simulateRibValidation(String candidate) {
-        return candidate != null && candidate.trim().matches("\\d{24}")
-                && !candidate.trim().matches("0{24}");
-    }
+
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
