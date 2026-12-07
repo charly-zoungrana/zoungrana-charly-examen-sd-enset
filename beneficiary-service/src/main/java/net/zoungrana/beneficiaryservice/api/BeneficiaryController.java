@@ -1,6 +1,7 @@
 package net.zoungrana.beneficiaryservice.api;
 
 import net.zoungrana.beneficiaryservice.commands.CreateBeneficiaryCommand;
+import net.zoungrana.beneficiaryservice.query.BeneficiaryListResponse;
 import net.zoungrana.beneficiaryservice.query.BeneficiaryView;
 import net.zoungrana.beneficiaryservice.query.GetAllBeneficiariesQuery;
 import net.zoungrana.beneficiaryservice.query.GetBeneficiaryByIdQuery;
@@ -40,8 +41,9 @@ public class BeneficiaryController {
 
     @GetMapping
     public List<BeneficiaryView> findAll() {
-        return queryGateway.query(new GetAllBeneficiariesQuery(),
-                ResponseTypes.multipleInstancesOf(BeneficiaryView.class)).join();
+        BeneficiaryListResponse response = queryGateway.query(new GetAllBeneficiariesQuery(),
+                ResponseTypes.instanceOf(BeneficiaryListResponse.class)).join();
+        return response.getBeneficiaries();
     }
 
     @GetMapping("/{id}")

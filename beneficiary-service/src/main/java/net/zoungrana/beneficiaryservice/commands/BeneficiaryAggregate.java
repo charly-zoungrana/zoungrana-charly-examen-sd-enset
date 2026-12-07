@@ -25,11 +25,11 @@ public class BeneficiaryAggregate {
     public BeneficiaryAggregate(CreateBeneficiaryCommand command) {
         validate(command);
         AggregateLifecycle.apply(new BeneficiaryCreatedEvent(
-                command.beneficiaryId().trim(),
-                command.lastName().trim(),
-                normalizeOptional(command.firstName()),
-                command.rib().trim(),
-                command.personType()));
+                command.getBeneficiaryId().trim(),
+                command.getLastName().trim(),
+                normalizeOptional(command.getFirstName()),
+                command.getRib().trim(),
+                command.getPersonType()));
     }
 
     @EventSourcingHandler
@@ -45,19 +45,25 @@ public class BeneficiaryAggregate {
         if (command == null) {
             throw new IllegalArgumentException("La commande est obligatoire.");
         }
-        if (isBlank(command.beneficiaryId())) {
+        if (isBlank(command.getBeneficiaryId())) {
             throw new IllegalArgumentException("L'identifiant du bénéficiaire est obligatoire.");
         }
-        if (isBlank(command.lastName())) {
+        if (isBlank(command.getLastName())) {
             throw new IllegalArgumentException("Le nom du bénéficiaire est obligatoire.");
         }
-        if (command.personType() == null) {
+        if (command.getPersonType() == null) {
             throw new IllegalArgumentException("Le type de personne est obligatoire.");
         }
-
+        if (!simulateRibValidation(command.getRib())) {
+            throw new IllegalArgumentException("RIB invalide : le service de validation simulé l'a refusé.");
+        }
     }
 
-
+    /** POC: simule le service REST bancaire en vérifiant le format marocain à 24 chiffres. */
+    private boolean simulateRibValidation(String candidate) {
+        return candidate != null && candidate.trim().matches("\\d{24}")
+                && !candidate.trim().matches("0{24}");
+    }
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();

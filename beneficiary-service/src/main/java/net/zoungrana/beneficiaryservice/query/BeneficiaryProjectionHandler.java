@@ -23,13 +23,16 @@ public class BeneficiaryProjectionHandler {
     }
 
     @QueryHandler
-    public List<BeneficiaryView> handle(GetAllBeneficiariesQuery query) {
-        return repository.findAll().stream().map(BeneficiaryProjection::toView).toList();
+    public BeneficiaryListResponse handle(GetAllBeneficiariesQuery query) {
+        List<BeneficiaryView> views = repository.findAll().stream()
+                .map(BeneficiaryProjection::toView)
+                .toList();
+        return new BeneficiaryListResponse(views);
     }
 
     @QueryHandler
     public BeneficiaryView handle(GetBeneficiaryByIdQuery query) {
-        return repository.findById(query.beneficiaryId())
+        return repository.findById(query.getBeneficiaryId())
                 .map(BeneficiaryProjection::toView)
                 .orElse(null);
     }
